@@ -45,9 +45,9 @@ object Form1: TForm1
   object lblSubiu: TLabel
     Left = 216
     Top = 136
-    Width = 70
+    Width = 78
     Height = 13
-    Caption = 'Subiu: x vezes'
+    Caption = 'Subiu: x vez(es)'
   end
   object edtProfundidade: TEdit
     Left = 24
@@ -65,21 +65,21 @@ object Form1: TForm1
     TabOrder = 1
     Text = '5'
   end
+  object Button1: TButton
+    Left = 48
+    Top = 147
+    Width = 75
+    Height = 25
+    Caption = 'processa'
+    TabOrder = 2
+    OnClick = Button1Click
+  end
   object edtCai: TEdit
     Left = 24
     Top = 120
     Width = 121
     Height = 21
-    TabOrder = 2
-    Text = '3'
-  end
-  object Button1: TButton
-    Left = 40
-    Top = 147
-    Width = 75
-    Height = 25
-    Caption = 'processa'
     TabOrder = 3
-    OnClick = Button1Click
+    Text = '3'
   end
 end

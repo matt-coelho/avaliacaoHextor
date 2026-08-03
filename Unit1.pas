@@ -4,27 +4,29 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls;
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, System.UITypes;
 
 type
   TForm1 = class(TForm)
     edtProfundidade: TEdit;
     edtSobe: TEdit;
-    edtCai: TEdit;
     Label1: TLabel;
     Label2: TLabel;
     Label3: TLabel;
     Shape1: TShape;
     lblSubiu: TLabel;
     Button1: TButton;
+    edtCai: TEdit;
     procedure Button1Click(Sender: TObject);
   private
     { Private declarations }
-    var profundidade, subiu: integer;
-    procedure pSobe(sobe:integer);
-    procedure pCai(cai: integer);
+    var profundidade, profundidadeOriginal, subiu, sobe, cai: integer; timer:TTimer;
+    procedure pSobe;
+    procedure pCai;
     procedure pSetColor;
-    procedure pr(sobe, cai:integer);
+    procedure habilitadesabilita;
+    procedure timertimer(sender: tobject);
+    function condicoes():boolean;
   public
     { Public declarations }
   end;
@@ -37,34 +39,56 @@ implementation
 {$R *.dfm}
 
 procedure TForm1.Button1Click(Sender: TObject);
-var sobe, cai: integer;
 begin
-  subiu := 0;
-  sobe := strtoint(edtSobe.Text);
-  cai := strtoint(edtCai.Text);
-  profundidade := strtoint(edtProfundidade.Text);
+  timer := TTimer.Create(self);
+  timer.Interval := 1000;
+  timer.OnTimer := timertimer;
 
-  button1.Enabled := false;
+  trystrtoint(edtSobe.Text, sobe);
+  trystrtoint(edtCai.Text, cai);
+  trystrtoint(edtProfundidade.Text, profundidade);
+  profundidadeOriginal := profundidade;
 
-  pr(sobe, cai);
+  if condicoes() then
+  begin
+    habilitadesabilita();
+    subiu := 0;
+    lblSubiu.Caption := 'Subiu: x vez(es)';
+    pSetColor();
+    timer.Enabled := true;
+  end;
 end;
 
-procedure TForm1.pCai(cai: integer);
+function TForm1.condicoes(): boolean;
+begin
+  Result := true;
+  if cai > profundidadeOriginal then
+  begin
+    Result := false;
+    messagedlg('Não é possível cair mais que a profundidade', mtwarning,[mbok],0);
+    exit;
+  end;
+
+  if cai > sobe then
+  begin
+    Result := false;
+    messagedlg('Não é possível cair mais que se sobe', mtwarning,[mbok],0);
+    exit;
+  end;
+end;
+
+procedure TForm1.habilitadesabilita;
+begin
+  button1.Enabled := not button1.Enabled;
+  edtProfundidade.Enabled := not edtProfundidade.Enabled;
+  edtSobe.Enabled := not edtSobe.Enabled;
+  edtCai.Enabled := not edtCai.Enabled;
+end;
+
+procedure TForm1.pCai();
 begin
   profundidade := profundidade + cai;
-  Sleep(1000);
-end;
-
-procedure TForm1.pr(sobe, cai: integer);
-begin
   pSetColor();
-  if profundidade > 0 then
-  begin
-    pSobe(sobe);
-    pCai(cai);
-    pr(sobe, cai);
-  end;
-  button1.Enabled := true;
 end;
 
 procedure TForm1.pSetColor;
@@ -73,16 +97,30 @@ begin
     shape1.Brush.Color := clWhite
   else if profundidade <= 0 then
     shape1.Brush.Color := clGreen
-  else if profundidade < (StrToInt(edtProfundidade.Text)/2) then
+  else if profundidade < (profundidadeOriginal/2) then
     shape1.Brush.Color := clYellow;
-  Application.ProcessMessages;
+  shape1.Repaint;
 end;
 
-procedure TForm1.pSobe(sobe: integer);
+procedure TForm1.pSobe();
 begin
   profundidade := profundidade - sobe;
   subiu := subiu + 1;
-  lblSubiu.Caption := 'Subiu: '+inttostr(subiu)+' vezes';
+  lblSubiu.Caption := 'Subiu: '+inttostr(subiu)+' vez(es)';
+  pSetColor();
+end;
+
+procedure TForm1.timertimer(sender: tobject);
+begin
+  if profundidade > 0 then
+  begin
+    pSobe();
+    if profundidade > 0 then
+      pCai();
+  end else begin
+    timer.Enabled := false;
+    habilitadesabilita();
+  end;
 end;
 
 end.
